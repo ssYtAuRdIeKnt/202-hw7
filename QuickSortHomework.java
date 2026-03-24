@@ -3,97 +3,48 @@ import java.util.Random;
 
 public class QuickSortHomework {
     static class Counter {
-        long comparisons;
-    }
-
-    static class Result {
-        long timeNs;
-        long comparisons;
-
-        Result(long timeNs, long comparisons) {
-            this.timeNs = timeNs;
-            this.comparisons = comparisons;
-        }
+        long comparisons = 0;
     }
 
     public static void main(String[] args) {
-        int[] sizes = {1000, 5000, 10000, 20000, 50000, 100000};
+        int[] sizes = {1000, 5000, 10000};
 
         for (int size : sizes) {
-            int[] base = randomArray(size, 42L + size);
-            warmUp(base);
+            int[] base = randomArray(size);
 
-            Result merge = measureMergeSort(base, 5);
-            Result quick = measureQuickSort(base, 5);
-            Result heap = measureHeapSort(base, 5);
+            int[] mergeArray = Arrays.copyOf(base, base.length);
+            Counter mergeCounter = new Counter();
+            long mergeStart = System.nanoTime();
+            mergeSort(mergeArray, mergeCounter);
+            long mergeEnd = System.nanoTime();
 
-            System.out.println(size + "," + merge.timeNs + "," + merge.comparisons + "," + quick.timeNs + "," + quick.comparisons + "," + heap.timeNs + "," + heap.comparisons);
+            int[] quickArray = Arrays.copyOf(base, base.length);
+            Counter quickCounter = new Counter();
+            long quickStart = System.nanoTime();
+            quickSort(quickArray, quickCounter);
+            long quickEnd = System.nanoTime();
+
+            int[] heapArray = Arrays.copyOf(base, base.length);
+            Counter heapCounter = new Counter();
+            long heapStart = System.nanoTime();
+            heapSort(heapArray, heapCounter);
+            long heapEnd = System.nanoTime();
+
+            System.out.println("Array size: " + size);
+            System.out.println("Merge Sort - Time: " + (mergeEnd - mergeStart) + " ns, Comparisons: " + mergeCounter.comparisons);
+            System.out.println("Quick Sort - Time: " + (quickEnd - quickStart) + " ns, Comparisons: " + quickCounter.comparisons);
+            System.out.println("Heap Sort  - Time: " + (heapEnd - heapStart) + " ns, Comparisons: " + heapCounter.comparisons);
+            System.out.println();
         }
     }
 
-    static void warmUp(int[] base) {
-        for (int i = 0; i < 2; i++) {
-            mergeSort(Arrays.copyOf(base, base.length), new Counter());
-            quickSort(Arrays.copyOf(base, base.length), new Counter());
-            heapSort(Arrays.copyOf(base, base.length), new Counter());
-        }
-    }
-
-    static int[] randomArray(int size, long seed) {
-        Random random = new Random(seed);
+    static int[] randomArray(int size) {
+        Random random = new Random();
         int[] array = new int[size];
         for (int i = 0; i < size; i++) {
-            array[i] = random.nextInt(1_000_000);
+            array[i] = random.nextInt(100000);
         }
         return array;
-    }
-
-    static Result measureMergeSort(int[] base, int repeats) {
-        long[] times = new long[repeats];
-        long comparisons = 0;
-        for (int i = 0; i < repeats; i++) {
-            int[] copy = Arrays.copyOf(base, base.length);
-            Counter counter = new Counter();
-            long start = System.nanoTime();
-            mergeSort(copy, counter);
-            long end = System.nanoTime();
-            times[i] = end - start;
-            comparisons = counter.comparisons;
-        }
-        Arrays.sort(times);
-        return new Result(times[repeats / 2], comparisons);
-    }
-
-    static Result measureQuickSort(int[] base, int repeats) {
-        long[] times = new long[repeats];
-        long comparisons = 0;
-        for (int i = 0; i < repeats; i++) {
-            int[] copy = Arrays.copyOf(base, base.length);
-            Counter counter = new Counter();
-            long start = System.nanoTime();
-            quickSort(copy, counter);
-            long end = System.nanoTime();
-            times[i] = end - start;
-            comparisons = counter.comparisons;
-        }
-        Arrays.sort(times);
-        return new Result(times[repeats / 2], comparisons);
-    }
-
-    static Result measureHeapSort(int[] base, int repeats) {
-        long[] times = new long[repeats];
-        long comparisons = 0;
-        for (int i = 0; i < repeats; i++) {
-            int[] copy = Arrays.copyOf(base, base.length);
-            Counter counter = new Counter();
-            long start = System.nanoTime();
-            heapSort(copy, counter);
-            long end = System.nanoTime();
-            times[i] = end - start;
-            comparisons = counter.comparisons;
-        }
-        Arrays.sort(times);
-        return new Result(times[repeats / 2], comparisons);
     }
 
     static void mergeSort(int[] a, Counter counter) {
